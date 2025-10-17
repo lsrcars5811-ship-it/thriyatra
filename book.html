@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSR — Book a Cab</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --text: #e6e9f5;
+    --brand: #7c5cff;
+    --brand-2: #00d4ff;
+    --ok: #10b981;
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+    --radius: 18px;
+    --container: 600px;
+    --gap: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin:0;
+    font-family: system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .container { max-width: var(--container); margin: 30px auto; padding: 0 20px; }
+  h2 { margin-bottom: 10px; }
+  p.lead { color: #8892b0; margin-bottom: 18px; }
+
+  form {
+    display: grid;
+    gap: var(--gap);
+    background: rgba(255,255,255,.05);
+    padding: 18px;
+    border-radius: var(--radius);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--gap);
+  }
+
+  label { font-size: 14px; color: #8892b0; margin-bottom:4px; display:block; }
+  input, select, textarea {
+    width:100%;
+    padding:12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.04);
+    color: var(--text);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  input:valid, textarea:valid, select.filled { background: #fff; color: #000; }
+
+  input::placeholder { color: #9aa3c3; }
+
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:.6rem;
+    padding:.9rem 1.2rem; border-radius:12px; border:none;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#0b0f1c; font-weight:700; box-shadow: var(--shadow); cursor:pointer;
+  }
+
+  #loader { display:none; margin-top:10px; color: #fff; }
+  #popupMsg { display:none; margin-top:10px; padding:10px; background: var(--ok); color:#fff; border-radius:12px; }
+
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+  }
+
+  select:invalid { color: gray; }
+  select option { color: black; }
+
+  @media(max-width:600px){
+    .form-row{grid-template-columns:1fr;}
+  }
+  /* Hamburger side menu */
+.hamburger-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 100;
+  font-size: 24px;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  color: #0b0f1c;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.side-menu {
+  height: 100%;
+  width: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background-color: rgba(11,16,32,0.95);
+  overflow-x: hidden;
+  transition: 0.3s;
+  padding-top: 60px;
+  z-index: 200;
+}
+
+.side-menu ul {
+  list-style: none;
+  padding: 0;
+}
+
+.side-menu ul li {
+  padding: 12px 24px;
+}
+
+.side-menu ul li a {
+  text-decoration: none;
+  font-size: 18px;
+  color: #e6e9f5;
+  display: block;
+  border-radius: 8px;
+}
+
+.side-menu ul li a:hover {
+  background: rgba(124,92,255,0.3);
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 28px;
+  background: none;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+  <!-- Hamburger Side Menu -->
+<div id="sideMenu" style="height:100%; width:0; position:fixed; top:0; left:0; background:#121833; overflow-x:hidden; transition:0.4s; z-index:1000; padding-top:60px;">
+  <button id="closeMenu" style="position:absolute; top:20px; right:20px; font-size:24px; color:#fff; background:none; border:none; cursor:pointer;">&times;</button>
+  <nav style="display:flex; flex-direction:column; gap:20px; padding-left:20px;">
+    <a href="#home" style="color:#fff; text-decoration:none; font-size:18px;">Home</a>
+    <a href="#book" style="color:#fff; text-decoration:none; font-size:18px;">Book a Cab</a>
+    <a href="#contact" style="color:#fff; text-decoration:none; font-size:18px;">Contact</a>
+    <a href="#posts" style="color:#fff; text-decoration:none; font-size:18px;">Posts</a>
+  </nav>
+</div>
+
+<!-- Logo/Text beside menu -->
+<div id="menuLogo" style="position:fixed; top:20px; left:8%; transform:translateX(-10%); font-weight:bold; font-size:20px; color:#fff; z-index:1001; display:none;">
+  LSR Logistics
+</div>
+<button class="hamburger-btn" id="hamburgerBtn">☰</button>
+
+<div class="container">
+  <h2>Book a Cab</h2>
+  <p class="lead">Fill in your trip details.</p>
+
+  <form id="cabForm">
+    <div class="form-row">
+      <div>
+        <label>Pickup Location</label>
+        <input id="pickup" name="pickup" placeholder="Enter pickup location" required autocomplete="off"/>
+      </div>
+      <div>
+        <label>Drop Location</label>
+        <input id="drop" name="drop" placeholder="Enter drop location" required autocomplete="off"/>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label>Date</label>
+        <input type="date" id="date" name="date" required min="">
+      </div>
+      <div>
+        <label>Time</label>
+        <select id="time" name="time" required>
+          <option value="" disabled selected>Select Time</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label>Vehicle Type</label>
+        <select id="vehicle" name="vehicle" required>
+          <option value="" disabled selected>Select Vehicle</option>
+          <option value="Sedan">Sedan</option>
+          <option value="SUV">SUV</option>
+          <option value="Mini">Mini</option>
+          <option value="Auto">Auto</option>
+        </select>
+      </div>
+      <div>
+        <label>Distance (km)</label>
+        <input type="number" id="distance" name="distance" step="0.1" required/>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label>Phone</label>
+        <input type="tel" id="phone" name="phone" placeholder="Your phone number" required/>
+      </div>
+      <div>
+        <label>Email</label>
+        <input type="email" id="email" name="email" placeholder="Your email address" required/>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label>Fare Estimate</label>
+        <input type="number" id="fare" name="fare" step="0.01" readonly required/>
+      </div>
+      <div></div>
+    </div>
+
+    <button class="btn" type="submit" style="width:180px;">Request Booking</button>
+  </form>
+
+  <div id="loader">Submitting...</div>
+  <div id="popupMsg">Request submitted! You will receive confirmation shortly.</div>
+</div>
+
+<script>
+  // Set min/max date
+  const dateInput = document.getElementById("date");
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth()+1).padStart(2,'0');
+  const dd = String(today.getDate()).padStart(2,'0');
+  dateInput.min = `${yyyy}-${mm}-${dd}`;
+  dateInput.max = `${yyyy}-12-31`;
+
+  // Populate 12-hour interval time
+  const timeSelect = document.getElementById("time");
+  for(let h=1; h<=12; h++){
+    ["00","30"].forEach(m=>{
+      ["AM","PM"].forEach(ap=>{
+        const val = `${h}:${m} ${ap}`;
+        const option = document.createElement("option");
+        option.value = val;
+        option.text = val;
+        timeSelect.appendChild(option);
+      });
+    });
+  }
+
+  // Fare rates
+  const baseFare = { Sedan:0, SUV:0, Mini:0, Auto:0 };
+  const perKmRate = { Sedan:15, SUV:20, Mini:10, Auto:8 };
+  function calculateFare(){
+    const vehicle = document.getElementById("vehicle").value;
+    const distance = parseFloat(document.getElementById("distance").value);
+    if(!vehicle || isNaN(distance)) return;
+    document.getElementById("fare").value = (baseFare[vehicle] + distance*perKmRate[vehicle]).toFixed(2);
+  }
+  ["vehicle","distance"].forEach(id => document.getElementById(id).addEventListener("change", calculateFare));
+
+  // Add class 'filled' when select has value
+  timeSelect.addEventListener("change", ()=>{ timeSelect.classList.add("filled"); });
+  document.getElementById("vehicle").addEventListener("change", e=>{ e.target.classList.add("filled"); });
+
+  // Form submission
+  document.getElementById("cabForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const formData = {
+      pickup: document.getElementById("pickup").value,
+      drop: document.getElementById("drop").value,
+      date: document.getElementById("date").value,
+      time: document.getElementById("time").value,
+      vehicle: document.getElementById("vehicle").value,
+      distance: document.getElementById("distance").value,
+      fare: document.getElementById("fare").value,
+      phone: document.getElementById("phone").value,
+      email: document.getElementById("email").value
+    };
+
+    const scriptURL = "https://script.google.com/macros/s/AKfycbyFuwf1DaVNYyhdLk5V7wK7J2YFbrw64GO2xu1HXR-4OLaWYQt4ndI0CfpTLHYOeAhiDw/exec";
+    const loader = document.getElementById("loader");
+    const popup = document.getElementById("popupMsg");
+    loader.style.display = "block";
+    popup.style.display = "none";
+
+    fetch(scriptURL,{
+      method:"POST",
+      mode:"no-cors",
+      body: new URLSearchParams(formData)
+    })
+    .then(()=>{
+      loader.style.display="none";
+      popup.style.display="block";
+      setTimeout(()=>popup.style.display="none",4000);
+      document.getElementById("cabForm").reset();
+      document.getElementById("fare").value="";
+      document.getElementById("vehicle").classList.remove("filled");
+      document.getElementById("time").classList.remove("filled");
+    })
+    .catch(err=>{
+      loader.style.display="none";
+      console.error("Error:",err);
+      alert("Error submitting booking. Please try again.");
+    });
+  });
+</script>
+<script>
+  const sideMenu = document.getElementById('sideMenu');
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const closeBtn = document.getElementById('closeMenu');
+  const menuLogo = document.getElementById('menuLogo');
+
+  hamburgerBtn.addEventListener('click', () => {
+    sideMenu.style.width = '20%';
+    menuLogo.style.display = 'block';
+  });
+
+  closeBtn.addEventListener('click', () => {
+    sideMenu.style.width = '0';
+    menuLogo.style.display = 'none';
+  });
+
+  // Optional: click outside closes menu
+  document.addEventListener('click', (e) => {
+    if (!sideMenu.contains(e.target) && e.target !== hamburgerBtn) {
+      sideMenu.style.width = '0';
+      menuLogo.style.display = 'none';
+    }
+  });
+
+
+  </script>
+</body>
+</html>
+
+</body>
+</html>

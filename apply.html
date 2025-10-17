@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSR — Apply as Driver</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --text: #e6e9f5;
+    --brand: #7c5cff;
+    --brand-2: #00d4ff;
+    --ok: #10b981;
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+    --radius: 18px;
+    --container: 600px;
+    --gap: 16px;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+ .container {
+  max-width: 70%;          /* occupy 70% of screen width */
+  margin: 30px auto;       /* center horizontally */
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;     /* center form elements */
+}
+  h2 { margin-bottom: 10px; }
+  p.lead { color: #8892b0; margin-bottom: 18px; }
+ form {
+  width: 100%;             /* take full container width */
+  display: grid;
+  gap: var(--gap);
+  background: rgba(255,255,255,.05);
+  padding: 18px;
+  border-radius: var(--radius);
+}
+
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--gap); }
+  label { font-size: 14px; color: #8892b0; margin-bottom:4px; display:block; }
+
+input, select, textarea {
+  width: 100%;             /* full width of column */
+}
+  input, select, textarea { width:100%; padding:12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: var(--text); transition: background 0.2s, color 0.2s; }
+  input:valid, textarea:valid, select.filled { background: #fff; color: #000; }
+  input::placeholder { color: #9aa3c3; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:.6rem; padding:.9rem 1.2rem; border-radius:12px; border:none; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color:#0b0f1c; font-weight:700; box-shadow: var(--shadow); cursor:pointer; }
+  #loader { display:none; margin-top:10px; color: #fff; }
+  #popupMsg { display:none; margin-top:10px; padding:10px; background: var(--ok); color:#fff; border-radius:12px; }
+  select:invalid { color: gray; }
+  select option { color: black; }
+  @media(max-width:600px){ .form-row{grid-template-columns:1fr;} }
+  .hamburger-btn { position: fixed; top: 20px; left: 20px; z-index: 100; font-size: 24px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #0b0f1c; border: none; padding: 10px 14px; border-radius: 12px; cursor: pointer; }
+  .side-menu { height: 100%; width: 0; position: fixed; top: 0; left: 0; background-color: rgba(11,16,32,0.95); overflow-x: hidden; transition: 0.3s; padding-top: 60px; z-index: 200; }
+  .side-menu ul { list-style: none; padding: 0; }
+  .side-menu ul li { padding: 12px 24px; }
+  .side-menu ul li a { text-decoration: none; font-size: 18px; color: #e6e9f5; display: block; border-radius: 8px; }
+  .side-menu ul li a:hover { background: rgba(124,92,255,0.3); }
+  .close-btn { position: absolute; top: 15px; right: 20px; font-size: 28px; background: none; color: #fff; border: none; cursor: pointer; }
+</style>
+</head>
+<body>
+  <!-- Hamburger Side Menu -->
+  <div id="sideMenu" class="side-menu">
+    <button id="closeMenu" class="close-btn">&times;</button>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="book.html">Book a Cab</a></li>
+      <li><a href="apply.html">Apply as Driver</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="posts.html">Posts</a></li>
+    </ul>
+  </div>
+  <div id="menuLogo" style="position:fixed; top:20px; left:8%; transform:translateX(-10%); font-weight:bold; font-size:20px; color:#fff; z-index:1001; display:none;">LSR Logistics</div>
+  <button class="hamburger-btn" id="hamburgerBtn">☰</button>
+
+  <div class="container">
+    <h2>Apply as Driver</h2>
+    <p class="lead">Fill in your details to join our driver team.</p>
+
+    <form id="driverForm">
+      <div class="form-row">
+        <div>
+          <label>Full Name</label>
+          <input type="text" name="name" placeholder="Your full name" required/>
+        </div>
+        <div>
+          <label>Phone Number</label>
+          <input type="tel" name="phone" placeholder="Your phone number" required/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Email</label>
+          <input type="email" name="email" placeholder="Your email address" required/>
+        </div>
+        <div>
+          <label>Date of Birth</label>
+          <input type="date" name="dob" required/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Driving License Number</label>
+          <input type="text" name="license" placeholder="DL Number" required/>
+        </div>
+        <div>
+          <label>Experience (Years)</label>
+          <input type="number" name="experience" min="0" required/>
+        </div>
+      </div>
+<div class="form-row vehicle-row">
+  <div>
+    <label>Would you like to attach your vehicle with us?</label>
+    <select name="hasVehicle" id="hasVehicle" required>
+      <option value="" disabled selected>Select</option>
+      <option value="Yes">Yes</option>
+      <option value="No">No</option>
+    </select>
+  </div>
+  <div>
+    <label>Vehicle Type</label>
+    <select name="vehicle" id="vehicle" required disabled>
+      <option value="" disabled selected>Select Vehicle</option>
+      <option>Sedan</option>
+      <option>SUV</option>
+      <option>Mini</option>
+      <option>Auto</option>
+    </select>
+  </div>
+</div>
+
+      <!-- New Address Fields -->
+      <div class="form-row">
+        <div>
+          <label>Address Line 1 (Area)</label>
+          <input type="text" name="addressLine1" placeholder="Area" required/>
+        </div>
+        <div>
+          <label>Street / Landmark</label>
+          <input type="text" name="street" placeholder="Road or Landmark" required/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Door No</label>
+          <input type="text" name="doorNo" placeholder="Door Number" required/>
+        </div>
+        <div>
+          <label>PIN Code</label>
+          <input type="text" name="pin" placeholder="PIN Code" required/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>City</label>
+          <input type="text" name="city" placeholder="City" required/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div style="grid-column:1/-1;">
+          <label>Additional Notes</label>
+          <textarea name="notes" rows="3" placeholder="Anything else you'd like us to know"></textarea>
+        </div>
+      </div>
+
+      <button class="btn" type="submit" style="width:180px;">Submit Application</button>
+    </form>
+
+    <div id="loader">Submitting...</div>
+    <div id="popupMsg">Application submitted! We’ll get back to you soon.</div>
+  </div>
+
+<script>
+const form = document.getElementById("driverForm");
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  const formData = new FormData(form);
+  const loader = document.getElementById("loader");
+  const popup = document.getElementById("popupMsg");
+  loader.style.display = "block";
+  popup.style.display = "none";
+
+  const scriptURL = "https://script.google.com/macros/s/AKfycbyGzyP1jdKFN28-ULRPT5ttST0tqfVqrtqoTYGH_GBPS9F3EvKBfUPVnnjLRjKbPmFCWQ/exec";
+  fetch(scriptURL, {
+    method: "POST",
+    body: formData
+  })
+  .then(response => response.json())
+  .then(data => {
+    loader.style.display="none";
+    popup.textContent = data.message;
+    popup.style.display="block";
+    setTimeout(()=>popup.style.display="none",4000);
+    if(data.status==="success") form.reset();
+  })
+  .catch(err=>{
+    loader.style.display="none";
+    popup.textContent="Error submitting application. Please try again.";
+    popup.style.display="block";
+    console.error(err);
+  });
+  
+});
+
+  // Enable/disable Vehicle Type based on "Own Vehicle" selection
+  const hasVehicle = document.getElementById("hasVehicle");
+  const vehicle = document.getElementById("vehicle");
+
+  hasVehicle.addEventListener("change", function() {
+    if (hasVehicle.value === "Yes") {
+      vehicle.disabled = false;
+      vehicle.classList.add("filled");
+    } else {
+      vehicle.disabled = true;
+      vehicle.value = "";
+      vehicle.classList.remove("filled");
+    }
+  });
+vehicle.addEventListener("change", function() {
+  if (vehicle.value !== "") {
+    vehicle.style.backgroundColor = "#00d4ff"; // light Blue
+    vehicle.classList.add("filled"); // optional styling
+  } else {
+    vehicle.style.backgroundColor = ""; // reset to default
+    vehicle.classList.remove("filled");
+  }
+});
+
+  // Hamburger menu code
+  const sideMenu = document.getElementById('sideMenu');
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const closeBtn = document.getElementById('closeMenu');
+  const menuLogo = document.getElementById('menuLogo');
+
+  hamburgerBtn.addEventListener('click', () => { sideMenu.style.width = '20%'; menuLogo.style.display = 'block'; });
+  closeBtn.addEventListener('click', () => { sideMenu.style.width = '0'; menuLogo.style.display = 'none'; });
+  document.addEventListener('click', (e) => {
+    if(!sideMenu.contains(e.target) && e.target!==hamburgerBtn){ sideMenu.style.width='0'; menuLogo.style.display='none'; }
+  });
+</script>
+</body>
+</html>
